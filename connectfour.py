@@ -448,15 +448,11 @@ class Agent:
             states_correct[i] = encode_state(states[i])
             next_states_correct[i] = encode_state(next_states[i])
 
-        # ------------------------------------------------------------
         # Current Q-values
-        # ------------------------------------------------------------
         current_Q = self.main_model.predict_on_batch(states_correct)
         avg_q_value = np.mean(current_Q)
 
-        # ------------------------------------------------------------
         # Double DQN target computation
-        # ------------------------------------------------------------
         next_Q_main = self.main_model.predict_on_batch(next_states_correct)
         next_Q_target = self.target_model.predict_on_batch(next_states_correct)
 
@@ -465,10 +461,7 @@ class Agent:
 
         for i in range(rb_sample_size):
 
-            # --------------------------------------------------------
             # Determine valid actions from next_state
-            # A column is valid if its top cell is empty (-1)
-            # --------------------------------------------------------
             valid_actions = np.where(next_states[i][0] == -1)[0]
 
             # If somehow terminal/full board
@@ -476,29 +469,22 @@ class Agent:
                 next_actions[i] = 0
                 continue
 
-            # --------------------------------------------------------
             # Mask invalid actions
-            # --------------------------------------------------------
             masked_q = np.full(7, -np.inf)
 
             masked_q[valid_actions] = next_Q_main[i][valid_actions]
 
-            # --------------------------------------------------------
             # Choose best VALID action using main network
-            # --------------------------------------------------------
             next_actions[i] = np.argmax(masked_q)
 
-        # ------------------------------------------------------------
+        
         # Evaluate chosen actions using target network
-        # ------------------------------------------------------------
         actual_Q = next_Q_target[
             np.arange(rb_sample_size),
             next_actions
         ]
 
-        # ------------------------------------------------------------
         # Build Bellman targets
-        # ------------------------------------------------------------
         target_Q = current_Q.copy()
 
         for i in range(rb_sample_size):
@@ -510,17 +496,13 @@ class Agent:
 
             target_Q[i, int(actions_taken[i])] = target
 
-        # ------------------------------------------------------------
         # Train
-        # ------------------------------------------------------------
         loss = self.main_model.train_on_batch(
             states_correct,
             target_Q
         )
-
-        # ------------------------------------------------------------
-        # Update target network
-        # ------------------------------------------------------------
+        
+        # Update target network        
         if step % self.target_update_freq == 0:
             self.target_model.set_weights(
                 self.main_model.get_weights()
@@ -694,15 +676,11 @@ class SelfPlayAgent:
             states_correct[i] = encode_state_selfplay(states[i], player=0)
             next_states_correct[i] = encode_state_selfplay(next_states[i], player=0)
 
-        # ------------------------------------------------------------
         # Current Q-values
-        # ------------------------------------------------------------
         current_Q = self.main_model.predict_on_batch(states_correct)
         avg_q_value = np.mean(current_Q)
 
-        # ------------------------------------------------------------
         # Double DQN target computation
-        # ------------------------------------------------------------
         next_Q_main = self.main_model.predict_on_batch(next_states_correct)
         next_Q_target = self.target_model.predict_on_batch(next_states_correct)
 
@@ -711,10 +689,8 @@ class SelfPlayAgent:
 
         for i in range(rb_sample_size):
 
-            # --------------------------------------------------------
             # Determine valid actions from next_state
             # A column is valid if its top cell is empty (-1)
-            # --------------------------------------------------------
             valid_actions = np.where(next_states[i][0] == -1)[0]
 
             # If somehow terminal/full board
@@ -722,29 +698,22 @@ class SelfPlayAgent:
                 next_actions[i] = 0
                 continue
 
-            # --------------------------------------------------------
             # Mask invalid actions
-            # --------------------------------------------------------
             masked_q = np.full(7, -np.inf)
 
             masked_q[valid_actions] = next_Q_main[i][valid_actions]
 
-            # --------------------------------------------------------
-            # Choose best VALID action using main network
-            # --------------------------------------------------------
+            # Choose best valid action using main network
             next_actions[i] = np.argmax(masked_q)
 
-        # ------------------------------------------------------------
         # Evaluate chosen actions using target network
-        # ------------------------------------------------------------
+        
         actual_Q = next_Q_target[
             np.arange(rb_sample_size),
             next_actions
         ]
 
-        # ------------------------------------------------------------
-        # Build Bellman targets
-        # ------------------------------------------------------------
+        # Build Bellman targets        
         target_Q = current_Q.copy()
 
         for i in range(rb_sample_size):
@@ -756,22 +725,17 @@ class SelfPlayAgent:
 
             target_Q[i, int(actions_taken[i])] = target
 
-        # ------------------------------------------------------------
         # Train
-        # ------------------------------------------------------------
         loss = self.main_model.train_on_batch(
             states_correct,
             target_Q
         )
-
-        # ------------------------------------------------------------
+        
         # Update target network
-        # ------------------------------------------------------------
         if step % self.target_update_freq == 0:
             self.target_model.set_weights(
                 self.main_model.get_weights()
             )
-
         return loss, float(avg_q_value)
     
     def sample_new_opponent(self):
