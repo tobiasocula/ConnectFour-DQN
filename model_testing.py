@@ -78,5 +78,9 @@ class Tester:
 from pathlib import Path
 
 tester = Tester(Path.cwd() / "model.keras")
-tester.start_randomized(numgames=200)
-#tester.start_human()
+
+# PLAY AGAINST RANDOM OPPONENT
+#tester.start_randomized(numgames=200)
+
+# PLAY AGAINST HUMAN
+tester.start_human()
